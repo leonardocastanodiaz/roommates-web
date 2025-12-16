@@ -1,0 +1,901 @@
+<!--
+  RoommateAndFlatFinder.cl - MVP Landing (ES) + Language via localStorage
+  Files:
+    - index.html (Spanish)   ✅ This file
+    - index-eng.html (English) (next step)
+
+  Palette (approx):
+    - Electric Blue: #1E5BFF
+    - Deep Blue:     #0B2DFF
+    - Black:         #0A0B10
+    - White:         #FFFFFF
+    - Soft Gray:     #AAB2C0
+-->
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Roommate & Flat Finder — Chile | Tenant & Landlord | AI Matching</title>
+  <meta name="description" content="Plataforma para extranjeros en Chile: encuentra habitaciones y departamentos, comparte con locales, crea tu perfil, y usa búsquedas inteligentes con AI. Tenant y Landlord." />
+
+  <!-- ===========================
+       Language Redirect (EARLY)
+       - If preferred_lang is "en", redirect to index-eng.html
+       - Placed in <head> to avoid flicker
+  ============================ -->
+  <script>
+    (function () {
+      try {
+        const preferred = localStorage.getItem("preferred_lang");
+        if (preferred === "en") {
+          window.location.replace("index-eng.html");
+        }
+      } catch (e) {
+        // If localStorage is blocked, do nothing
+      }
+    })();
+  </script>
+
+  <style>
+    :root{
+      --bg:#0A0B10;
+      --panel:rgba(255,255,255,0.06);
+      --panel2:rgba(255,255,255,0.08);
+      --line:rgba(255,255,255,0.14);
+      --text:#FFFFFF;
+      --muted:#AAB2C0;
+      --blue:#1E5BFF;
+      --blue2:#0B2DFF;
+      --ok:#36d399;
+
+      --radius:18px;
+      --shadow:0 18px 60px rgba(0,0,0,0.55);
+      --shadow2:0 10px 30px rgba(0,0,0,0.45);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+
+    body{
+      margin:0;
+      font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Helvetica,Arial;
+      background:
+        radial-gradient(1200px 600px at 15% 20%, rgba(30,91,255,0.35), transparent 55%),
+        radial-gradient(900px 500px at 80% 25%, rgba(11,45,255,0.25), transparent 60%),
+        radial-gradient(1200px 650px at 55% 90%, rgba(30,91,255,0.12), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      overflow-x:hidden;
+    }
+
+    a{color:inherit;text-decoration:none}
+
+    .container{
+      width:min(1180px,calc(100% - 40px));
+      margin:0 auto;
+      padding:28px 0 70px;
+    }
+
+    /* Top bar */
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:18px;
+      padding:14px 16px;
+      border:1px solid var(--line);
+      background:rgba(0,0,0,0.22);
+      backdrop-filter:blur(10px);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow2);
+      position:sticky;
+      top:14px;
+      z-index:50;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:240px;
+    }
+
+    .logo{
+      width:42px;height:42px;border-radius:14px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,255,255,0.35), transparent 42%),
+        linear-gradient(135deg,var(--blue),var(--blue2));
+      box-shadow:0 0 0 1px rgba(255,255,255,0.15), 0 18px 45px rgba(30,91,255,0.25);
+      position:relative;overflow:hidden;
+    }
+
+    .logo:before{
+      content:"";
+      position:absolute;inset:-30%;
+      background:conic-gradient(from 200deg, rgba(255,255,255,0.0), rgba(255,255,255,0.25), rgba(255,255,255,0.0));
+      animation:spin 6s linear infinite;
+      opacity:.75;
+    }
+
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .brand h1{
+      font-size:14px;
+      letter-spacing:.5px;
+      margin:0;
+      font-weight:750;
+      line-height:1.15;
+    }
+
+    .brand p{
+      margin:3px 0 0;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .nav{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .pill{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,0.04);
+      padding:10px 12px;
+      border-radius:999px;
+      font-size:13px;
+      color:var(--muted);
+      transition:160ms ease;
+    }
+
+    .pill:hover{
+      transform:translateY(-1px);
+      border-color:rgba(30,91,255,0.55);
+      color:#EAF0FF;
+    }
+
+    .btn{
+      border:1px solid rgba(30,91,255,0.7);
+      background:linear-gradient(135deg,rgba(30,91,255,1),rgba(11,45,255,1));
+      padding:10px 14px;
+      border-radius:999px;
+      font-size:13px;
+      font-weight:700;
+      letter-spacing:.2px;
+      box-shadow:0 16px 45px rgba(30,91,255,0.25);
+      transition:160ms ease;
+      cursor:pointer;
+    }
+
+    .btn:hover{
+      transform:translateY(-1px);
+      box-shadow:0 18px 60px rgba(30,91,255,0.32);
+    }
+
+    .btn.secondary{
+      background:rgba(255,255,255,0.06);
+      border:1px solid var(--line);
+      box-shadow:none;
+      color:#F3F6FF;
+    }
+
+    /* Language switch */
+    .lang{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border:1px solid rgba(255,255,255,0.16);
+      background:rgba(255,255,255,0.04);
+      padding:8px 10px;
+      border-radius:999px;
+      font-size:12px;
+      color:#F2F5FF;
+    }
+    .lang b{font-weight:800}
+    .lang a{
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.12);
+      background:rgba(0,0,0,0.18);
+      color:rgba(255,255,255,0.85);
+      transition:160ms ease;
+    }
+    .lang a:hover{
+      border-color:rgba(30,91,255,0.55);
+      transform:translateY(-1px);
+    }
+    .lang a.active{
+      border-color:rgba(30,91,255,0.75);
+      background:rgba(30,91,255,0.16);
+      color:#EAF0FF;
+    }
+
+    /* Hero */
+    .hero{
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:22px;
+      margin-top:18px;
+      align-items:stretch;
+    }
+
+    .card{
+      border-radius:var(--radius);
+      background:linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.04));
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .card .inner{padding:22px}
+
+    .kicker{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.14);
+      background:rgba(0,0,0,0.20);
+      font-size:12px;
+      color:#EAF0FF;
+      flex-wrap:wrap;
+    }
+
+    .dot{
+      width:8px;height:8px;border-radius:50%;
+      background:var(--ok);
+      box-shadow:0 0 0 5px rgba(54,211,153,0.08);
+    }
+
+    .badge{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(30,91,255,0.35);
+      background:rgba(30,91,255,0.10);
+      color:#EAF0FF;
+    }
+
+    .hero h2{
+      margin:14px 0 10px;
+      font-size:40px;
+      line-height:1.05;
+      letter-spacing:-.8px;
+    }
+
+    .hero h2 span{
+      background:linear-gradient(135deg,#FFFFFF,#AFC2FF 45%,#6EA0FF);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+
+    .hero p{
+      margin:0;
+      color:var(--muted);
+      font-size:15px;
+      line-height:1.6;
+      max-width:62ch;
+    }
+
+    .ctaRow{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:18px;
+      align-items:center;
+    }
+
+    .miniNote{
+      margin-top:12px;
+      font-size:12px;
+      color:rgba(255,255,255,0.72);
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    /* Mock UI */
+    .mock{height:100%;display:flex;flex-direction:column;gap:12px}
+    .mockHeader{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 16px 0}
+    .mockHeader h3{margin:0;font-size:14px;letter-spacing:.3px}
+    .mockHeader small{color:var(--muted)}
+    .tabs{display:flex;gap:10px;padding:12px 16px 0;flex-wrap:wrap}
+    .tab{
+      padding:9px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,0.05);
+      color:#F2F5FF;
+      font-size:13px;
+      cursor:pointer;
+      transition:160ms ease;
+      user-select:none;
+    }
+    .tab.active{
+      border-color:rgba(30,91,255,0.7);
+      background:rgba(30,91,255,0.16);
+      box-shadow:0 14px 45px rgba(30,91,255,0.18);
+    }
+    .mockBody{padding:14px 16px 18px;display:grid;gap:10px}
+    .field{
+      border:1px solid var(--line);
+      background:rgba(0,0,0,0.20);
+      border-radius:14px;
+      padding:10px 12px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .field label{
+      color:rgba(255,255,255,0.75);
+      font-size:12px;
+      width:120px;
+      flex:0 0 auto;
+    }
+    .field input,.field select{
+      width:100%;
+      background:transparent;
+      border:0;
+      outline:none;
+      color:#FFFFFF;
+      font-size:13px;
+      padding:6px 0;
+    }
+    .field select option{color:#0A0B10}
+
+    .aiBox{
+      border:1px dashed rgba(30,91,255,0.55);
+      background:rgba(30,91,255,0.08);
+      border-radius:14px;
+      padding:12px;
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+    }
+    .aiIcon{
+      width:36px;height:36px;border-radius:12px;
+      background:linear-gradient(135deg,rgba(30,91,255,1),rgba(11,45,255,1));
+      box-shadow:0 18px 45px rgba(30,91,255,0.25);
+      display:grid;
+      place-items:center;
+      font-weight:900;
+    }
+    .aiBox h4{margin:0 0 6px;font-size:13px}
+    .aiBox p{margin:0;font-size:12px;color:rgba(255,255,255,0.78);line-height:1.55}
+    .mockActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+    .ghost{
+      border:1px solid rgba(255,255,255,0.16);
+      background:rgba(255,255,255,0.04);
+      padding:10px 12px;
+      border-radius:999px;
+      font-size:13px;
+      cursor:pointer;
+      transition:160ms ease;
+      color:#F2F5FF;
+    }
+    .ghost:hover{transform:translateY(-1px);border-color:rgba(30,91,255,0.55)}
+
+    /* Sections */
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+    .sectionTitle{
+      margin:34px 0 12px;
+      font-size:16px;
+      letter-spacing:.4px;
+      color:#F3F6FF;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .sectionTitle span{color:var(--muted);font-size:12px;font-weight:500}
+
+    .featureList{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+    .feature{
+      display:flex;
+      gap:12px;
+      padding:14px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,0.04);
+      border-radius:16px;
+    }
+    .icon{
+      width:36px;height:36px;border-radius:12px;
+      border:1px solid rgba(30,91,255,0.45);
+      background:rgba(30,91,255,0.10);
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      color:#DCE6FF;
+      flex:0 0 auto;
+    }
+    .feature b{display:block;margin-bottom:3px;font-size:13px}
+    .feature p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+
+    /* Chart */
+    .chartWrap{padding:18px 18px 16px;display:grid;gap:10px}
+    .statsRow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .stat{border:1px solid var(--line);background:rgba(0,0,0,0.18);border-radius:16px;padding:12px}
+    .stat .k{font-size:11px;color:var(--muted)}
+    .stat .v{font-size:18px;font-weight:800;margin-top:4px}
+    .stat .s{font-size:11px;color:rgba(255,255,255,0.72);margin-top:2px}
+
+    /* Footer */
+    .footer{
+      margin-top:26px;
+      padding-top:18px;
+      border-top:1px solid rgba(255,255,255,0.10);
+      display:flex;
+      gap:14px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .footer a{color:#DCE6FF;border-bottom:1px dashed rgba(220,230,255,0.35)}
+    .footer a:hover{border-bottom-color:rgba(30,91,255,0.8)}
+
+    /* Responsive */
+    @media (max-width:920px){
+      .hero{grid-template-columns:1fr}
+      .brand{min-width:auto}
+      .hero h2{font-size:34px}
+      .grid2{grid-template-columns:1fr}
+      .statsRow{grid-template-columns:1fr}
+    }
+  </style>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- ===========================
+         TOP BAR
+    ============================ -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Roommate & Flat Finder <span style="opacity:.85;">— Chile</span></h1>
+          <p>Tenant & Landlord • AI Matching • Enfocado en extranjeros</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <!-- Language switch: saves localStorage preference -->
+        <div class="lang" aria-label="Selector de idioma">
+          <b>Idioma</b>
+          <a class="active" href="index.html" onclick="setLang('es')" title="Español">ES</a>
+          <a href="index-eng.html" onclick="setLang('en')" title="English">EN</a>
+        </div>
+
+        <a class="pill" href="#como-funciona">Cómo funciona</a>
+        <a class="pill" href="#tenant">Tenant</a>
+        <a class="pill" href="#landlord">Landlord</a>
+        <a class="pill" href="#traccion">Tracción</a>
+        <button class="btn secondary" onclick="toast('Demo: En breve habilitaremos login real ✅')">Iniciar sesión</button>
+        <button class="btn" onclick="toast('Demo: Registro simulado ✅ (MVP)')">Regístrate</button>
+      </nav>
+    </header>
+
+    <!-- ===========================
+         HERO
+    ============================ -->
+    <section class="hero" style="margin-top:18px;">
+      <div class="card">
+        <div class="inner">
+          <div class="kicker">
+            <span class="dot"></span>
+            MVP interactivo — “parece funcional” (demo)
+            <span class="badge">AI Search</span>
+            <span class="badge">Tenant / Landlord</span>
+          </div>
+
+          <h2>
+            Encuentra habitación o departamento en Chile
+            <span>compartiendo con locales</span>,
+            no en hostales.
+          </h2>
+
+          <p>
+            Diseñado para extranjeros que viajan a Chile por trabajo o estudios.
+            Crea tu perfil (Tenant o Landlord), define tus preferencias, y usa una búsqueda inteligente con AI
+            para hacer match con mejores opciones: ubicación, presupuesto, estilo de vida, idioma y compatibilidad.
+          </p>
+
+          <div class="ctaRow">
+            <button class="btn" onclick="scrollToId('tenant')">Soy Tenant — Quiero buscar</button>
+            <button class="btn secondary" onclick="scrollToId('landlord')">Soy Landlord — Quiero publicar</button>
+            <button class="ghost" onclick="scrollToId('traccion')">Ver tracción</button>
+          </div>
+
+          <div class="miniNote">
+            <span>✅ 2 rutas claras</span>
+            <span>✅ Perfil + verificación</span>
+            <span>✅ Match con AI</span>
+            <span>✅ Dashboard “like real app”</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mock UI -->
+      <div class="card mock">
+        <div class="mockHeader">
+          <div>
+            <h3>Explora el MVP</h3>
+            <small>Simulación UI — sin backend aún</small>
+          </div>
+          <div class="badge">Chile • ES/EN</div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Tipo de perfil">
+          <div class="tab active" id="tab-tenant" onclick="setMode('tenant')">Tenant</div>
+          <div class="tab" id="tab-landlord" onclick="setMode('landlord')">Landlord</div>
+        </div>
+
+        <div class="mockBody">
+          <div class="field">
+            <label>Ciudad</label>
+            <select id="city">
+              <option>Santiago</option>
+              <option>Valparaíso</option>
+              <option>Viña del Mar</option>
+              <option>Concepción</option>
+              <option>La Serena</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Presupuesto</label>
+            <input id="budget" placeholder="Ej: $300.000 CLP / mes" />
+          </div>
+
+          <div class="field" id="field-tenant">
+            <label>Estilo de vida</label>
+            <input id="lifestyle" placeholder="Ej: tranquilo, no fumador, inglés/español" />
+          </div>
+
+          <div class="field" id="field-landlord" style="display:none;">
+            <label>Tipo de oferta</label>
+            <select id="offerType">
+              <option>Habitación (room)</option>
+              <option>Departamento (flat)</option>
+              <option>Casa compartida</option>
+            </select>
+          </div>
+
+          <div class="aiBox">
+            <div class="aiIcon">AI</div>
+            <div>
+              <h4 id="aiTitle">Búsqueda inteligente con AI</h4>
+              <p id="aiDesc">
+                Describe lo que necesitas (“cerca del metro”, “barrio seguro”, “roommates locales”, “contrato flexible”).
+                El sistema sugiere matches y preguntas de verificación.
+              </p>
+              <div class="mockActions">
+                <button class="btn" onclick="toast('Demo: Generamos sugerencias con AI (simulado) ✨')">Generar sugerencias</button>
+                <button class="ghost" onclick="toast('Demo: Perfil guardado (simulado) ✅')">Guardar perfil</button>
+                <button class="ghost" onclick="toast('Demo: Abrimos dashboard (simulado) 📍')">Ir al dashboard</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" style="border-style:dashed;">
+            <label>Quick actions</label>
+            <input value="Registrate aquí → Crea tu perfil → Busca con AI" readonly />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================
+         HOW IT WORKS
+    ============================ -->
+    <div class="sectionTitle" id="como-funciona">
+      <div>Cómo funciona <span>del “idea” al “match”</span></div>
+      <span class="badge">Landing + UI demo</span>
+    </div>
+
+    <section class="grid2">
+      <div class="card">
+        <div class="inner">
+          <h3 style="margin:0 0 10px;font-size:16px;">Ruta Tenant (busca habitación / departamento)</h3>
+          <ul class="featureList">
+            <li class="feature"><div class="icon">1</div><div><b>Regístrate y crea tu perfil</b><p>Idioma, presupuesto, zonas preferidas, duración de estadía, estilo de vida y verificación básica.</p></div></li>
+            <li class="feature"><div class="icon">2</div><div><b>Búsqueda inteligente con AI</b><p>“Cerca de la universidad”, “cerca del metro”, “roommates locales”, “ambiente tranquilo”, etc.</p></div></li>
+            <li class="feature"><div class="icon">3</div><div><b>Matches y mensajes</b><p>Te propone opciones compatibles y preguntas sugeridas para acelerar la decisión.</p></div></li>
+          </ul>
+          <div class="ctaRow" style="margin-top:14px;">
+            <button class="btn" onclick="toast('Demo: Tenant onboarding (simulado) ✅')">Registrate aquí</button>
+            <button class="btn secondary" onclick="toast('Demo: Abriendo “Crear perfil Tenant” (simulado)')">Crea tu perfil</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="inner">
+          <h3 style="margin:0 0 10px;font-size:16px;">Ruta Landlord (publica tu habitación / departamento)</h3>
+          <ul class="featureList">
+            <li class="feature"><div class="icon">1</div><div><b>Regístrate como Landlord</b><p>Perfil verificado, reglas de convivencia, disponibilidad y requisitos del arrendatario.</p></div></li>
+            <li class="feature"><div class="icon">2</div><div><b>Crea tu publicación</b><p>Fotos, ubicación aproximada, precio, servicios incluidos y condiciones (depósito, contrato, etc.).</p></div></li>
+            <li class="feature"><div class="icon">3</div><div><b>AI para filtrar candidatos</b><p>El sistema sugiere compatibilidad y te ayuda a hacer screening con preguntas inteligentes.</p></div></li>
+          </ul>
+          <div class="ctaRow" style="margin-top:14px;">
+            <button class="btn" onclick="toast('Demo: Landlord onboarding (simulado) ✅')">Regístrate (Landlord)</button>
+            <button class="btn secondary" onclick="toast('Demo: Abriendo “Publicar anuncio” (simulado)')">Publica una oferta</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================
+         TENANT / LANDLORD DETAIL
+    ============================ -->
+    <div class="sectionTitle" id="tenant">
+      <div>Tenant <span>busca mejor que Airbnb/hostal, comparte con locales</span></div>
+      <span class="badge">Perfil Tenant</span>
+    </div>
+
+    <section class="card">
+      <div class="inner">
+        <div class="grid2">
+          <div>
+            <h3 style="margin:0 0 8px;">¿Para quién?</h3>
+            <p style="margin:0;color:var(--muted);line-height:1.7;">
+              Extranjeros en Chile por negocio o estudios que buscan una mejor experiencia:
+              ubicación, seguridad, convivencia, idioma y flexibilidad.
+            </p>
+
+            <div class="ctaRow">
+              <button class="btn" onclick="setMode('tenant'); toast('Modo Tenant activado ✅')">Activar modo Tenant</button>
+              <button class="ghost" onclick="toast('Demo: “Smart Search” ejecutándose… (simulado) ✨')">Crear búsqueda inteligente con AI</button>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="margin:0 0 8px;">Lo que probará el MVP</h3>
+            <ul class="featureList">
+              <li class="feature"><div class="icon">✓</div><div><b>Compatibilidad</b><p>Matching por preferencias (zona, presupuesto, idioma, estilo de vida).</p></div></li>
+              <li class="feature"><div class="icon">✓</div><div><b>Confianza</b><p>Verificación básica y reglas de convivencia visibles.</p></div></li>
+              <li class="feature"><div class="icon">✓</div><div><b>Velocidad</b><p>AI sugiere preguntas y filtra fricciones temprano.</p></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="sectionTitle" id="landlord">
+      <div>Landlord <span>publica y filtra candidatos con AI</span></div>
+      <span class="badge">Perfil Landlord</span>
+    </div>
+
+    <section class="card">
+      <div class="inner">
+        <div class="grid2">
+          <div>
+            <h3 style="margin:0 0 8px;">¿Para quién?</h3>
+            <p style="margin:0;color:var(--muted);line-height:1.7;">
+              Locales que ofrecen habitación o departamento, y quieren atraer arrendatarios
+              serios (extranjeros por estudios/trabajo), con mejor screening y menos pérdida de tiempo.
+            </p>
+
+            <div class="ctaRow">
+              <button class="btn" onclick="setMode('landlord'); toast('Modo Landlord activado ✅')">Activar modo Landlord</button>
+              <button class="ghost" onclick="toast('Demo: “Crear publicación” abierta (simulado) 🏠')">Crear publicación</button>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="margin:0 0 8px;">Lo que probará el MVP</h3>
+            <ul class="featureList">
+              <li class="feature"><div class="icon">✓</div><div><b>Publicación rápida</b><p>Campos mínimos, fotos, condiciones y disponibilidad.</p></div></li>
+              <li class="feature"><div class="icon">✓</div><div><b>Screening asistido</b><p>AI sugiere compatibilidad y preguntas para filtrar.</p></div></li>
+              <li class="feature"><div class="icon">✓</div><div><b>Menos fricción</b><p>Conversaciones más directas → decisiones más rápidas.</p></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================
+         TRACTION
+    ============================ -->
+    <div class="sectionTitle" id="traccion">
+      <div>Tracción <span>señales (mock) para atraer interés</span></div>
+      <span class="badge">60.000 usuarios (Chile)</span>
+    </div>
+
+    <section class="card">
+      <div class="chartWrap">
+        <div class="statsRow">
+          <div class="stat">
+            <div class="k">Usuarios (Chile)</div>
+            <div class="v">60.000</div>
+            <div class="s">Meta: 100k • foco Santiago + universidades</div>
+          </div>
+          <div class="stat">
+            <div class="k">Registros (últimos 6 meses)</div>
+            <div class="v">18.420</div>
+            <div class="s">+21% vs período anterior (demo)</div>
+          </div>
+          <div class="stat">
+            <div class="k">Visitas (últimos 6 meses)</div>
+            <div class="v">210.000</div>
+            <div class="s">Top fuentes: redes + referidos (demo)</div>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,0.18);padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="font-weight:800;letter-spacing:0.2px;">Visitas vs Registros vs Usuarios (Chile)</div>
+            <div style="color:var(--muted);font-size:12px;">Datos demo — para mostrar “sensación de producto”</div>
+          </div>
+          <div style="margin-top:10px;">
+            <canvas id="tractionChart" height="120"></canvas>
+          </div>
+        </div>
+
+        <div class="ctaRow">
+          <button class="btn" onclick="toast('Demo: “Solicitar acceso early adopter” enviado ✅')">Solicitar acceso (early adopter)</button>
+          <button class="btn secondary" onclick="toast('Demo: “Enviar feedback” abierto ✅')">Enviar feedback</button>
+          <button class="ghost" onclick="toast('Demo: “Pitch deck” pronto (simulado) 📄')">Ver pitch (pronto)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================
+         FOOTER
+    ============================ -->
+    <footer class="footer">
+      <div>
+        © <span id="year"></span> Roommate & Flat Finder • MVP Landing
+        <span style="opacity:.65;">—</span>
+        <a href="javascript:void(0)" onclick="toast('Demo: Términos (simulado)')">Términos</a>
+        ·
+        <a href="javascript:void(0)" onclick="toast('Demo: Privacidad (simulado)')">Privacidad</a>
+      </div>
+      <div>
+        <span style="opacity:.85;">Contacto:</span>
+        <a href="mailto:hello@roommateandflatfinder.cl">hello@roommateandflatfinder.cl</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ===========================
+       JS (demo behaviour + localStorage)
+  ============================ -->
+  <script>
+    /* -----------------------------
+      localStorage: language setter
+    ------------------------------*/
+    function setLang(lang) {
+      try {
+        localStorage.setItem("preferred_lang", lang);
+      } catch (e) {
+        // ignore if blocked
+      }
+      // Let the browser follow the link normally
+    }
+
+    /* -----------------------------
+      Year
+    ------------------------------*/
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* -----------------------------
+      Toast (simple)
+    ------------------------------*/
+    const toastEl = document.createElement('div');
+    toastEl.style.cssText = `
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+      background: rgba(0,0,0,0.72); border: 1px solid rgba(255,255,255,0.18);
+      color: white; padding: 12px 14px; border-radius: 14px; box-shadow: 0 18px 60px rgba(0,0,0,0.55);
+      backdrop-filter: blur(10px); font-size: 13px; max-width: min(760px, calc(100% - 24px));
+      opacity: 0; pointer-events: none; transition: 180ms ease; z-index: 9999;
+    `;
+    document.body.appendChild(toastEl);
+    let toastTimer = null;
+
+    function toast(msg){
+      toastEl.textContent = msg;
+      toastEl.style.opacity = '1';
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.style.opacity = '0'; }, 2200);
+    }
+
+    function scrollToId(id){
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* -----------------------------
+      Mode switch (Tenant / Landlord)
+    ------------------------------*/
+    function setMode(mode){
+      const tenantTab = document.getElementById('tab-tenant');
+      const landlordTab = document.getElementById('tab-landlord');
+      const tenantField = document.getElementById('field-tenant');
+      const landlordField = document.getElementById('field-landlord');
+      const aiTitle = document.getElementById('aiTitle');
+      const aiDesc = document.getElementById('aiDesc');
+
+      if (mode === 'tenant'){
+        tenantTab.classList.add('active');
+        landlordTab.classList.remove('active');
+        tenantField.style.display = 'flex';
+        landlordField.style.display = 'none';
+        aiTitle.textContent = 'Búsqueda inteligente con AI';
+        aiDesc.textContent = 'Describe lo que necesitas (“cerca del metro”, “barrio seguro”, “roommates locales”, “contrato flexible”). El sistema sugiere matches y preguntas de verificación.';
+      } else {
+        landlordTab.classList.add('active');
+        tenantTab.classList.remove('active');
+        tenantField.style.display = 'none';
+        landlordField.style.display = 'flex';
+        aiTitle.textContent = 'AI para filtrar candidatos';
+        aiDesc.textContent = 'Define condiciones y estilo de convivencia. La AI sugiere compatibilidad y preguntas para screening, reduciendo tiempo perdido.';
+      }
+    }
+
+    /* -----------------------------
+      Traction chart (mock)
+      Includes 60,000 users in Chile
+    ------------------------------*/
+    const labels = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const visits =   [22000, 28000, 32000, 36000, 42000, 50000];
+    const signups =  [ 1800,  2400,  2900,  3100,  3600,  4620];
+    const usersCL =  [52000, 53500, 54800, 56000, 58500, 60000];
+
+    const ctx = document.getElementById('tractionChart');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Visitas', data: visits, tension: 0.35, pointRadius: 3 },
+          { label: 'Registros', data: signups, tension: 0.35, pointRadius: 3 },
+          { label: 'Usuarios (Chile)', data: usersCL, tension: 0.35, pointRadius: 3 }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { labels: { color: 'rgba(255,255,255,0.75)' } },
+          tooltip: {
+            callbacks: {
+              label: function(context){
+                const v = context.parsed.y;
+                return ` ${context.dataset.label}: ${v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: { ticks: { color: 'rgba(255,255,255,0.65)' }, grid: { color: 'rgba(255,255,255,0.08)' } },
+          y: { ticks: { color: 'rgba(255,255,255,0.65)' }, grid: { color: 'rgba(255,255,255,0.08)' } }
+        }
+      }
+    });
+
+    // Expose helpers
+    window.toast = toast;
+    window.scrollToId = scrollToId;
+    window.setMode = setMode;
+    window.setLang = setLang;
+  </script>
+</body>
+</html>
